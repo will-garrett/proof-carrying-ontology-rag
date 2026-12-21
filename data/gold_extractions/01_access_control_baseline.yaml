@@ -1,0 +1,66 @@
+documents:
+  - id: doc:rfc_ac_001
+    name: Access Control Baseline
+    document_type: rfc
+    version: "1.0"
+    effective_date: "2024-01-01"
+    contains_rule: [rule:analyst_read_customer, rule:deny_guest_export]
+    governs_resource: [res:customer_db, res:public_docs]
+organizations:
+  - id: org:security
+    name: Security Office
+    org_type: security
+roles:
+  - id: role:analyst
+    name: Analyst
+    clearance_level: 2
+    member_of: org:security
+  - id: role:security_officer
+    name: Security Officer
+    clearance_level: 5
+    member_of: org:security
+resources:
+  - id: res:customer_db
+    name: Customer Database
+    classification: confidential
+    owner_org: org:security
+    retention_days: 365
+  - id: res:public_docs
+    name: Public Documents
+    classification: public
+    retention_days: 90
+controls:
+  - id: control:audit_log
+    name: Audit Logging
+    control_type: audit
+    severity: high
+  - id: control:mfa
+    name: Multi-Factor Authentication
+    control_type: authentication
+    severity: critical
+rules:
+  - id: rule:analyst_read_customer
+    name: Analyst may read customer DB
+    effect: Permit
+    subject_role: role:analyst
+    target_resource: res:customer_db
+    required_clearance: 2
+    obligated_control: [control:audit_log]
+  - id: rule:deny_guest_export
+    name: Deny guest export of confidential
+    effect: Deny
+    subject_role: role:analyst
+    target_resource: res:customer_db
+    required_clearance: 0
+    condition_text: "guest roles may not export confidential data"
+permissions:
+  - id: perm:analyst_read_customer
+    name: Analyst read customer DB
+    action: read
+    granted_to: role:analyst
+    on_resource: res:customer_db
+    effect: Permit
+obligations: []
+prohibitions: []
+actors: []
+retention_rules: []

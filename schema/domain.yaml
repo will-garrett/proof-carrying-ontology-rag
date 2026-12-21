@@ -1,0 +1,451 @@
+id: https://w3id.org/pcorag/policy
+name: pcorag-policy
+title: Proof-Carrying Ontology RAG Policy Domain
+description: >
+  LinkML schema for rule-heavy access-control and data-governance policies.
+  Single source of truth for OWL, SHACL, and Pydantic generation.
+license: MIT
+version: 0.1.0
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  pcorag: https://w3id.org/pcorag/policy/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  xsd: http://www.w3.org/2001/XMLSchema#
+  owl: http://www.w3.org/2002/07/owl#
+
+default_prefix: pcorag
+default_range: string
+
+imports:
+  - linkml:types
+
+classes:
+
+  NamedThing:
+    abstract: true
+    description: Anything with a stable identifier and human label.
+    slots:
+      - id
+      - name
+      - description
+
+  PolicyDocument:
+    is_a: NamedThing
+    description: A policy or RFC-style document that asserts rules.
+    slots:
+      - document_type
+      - version
+      - effective_date
+      - contains_rule
+      - governs_resource
+    slot_usage:
+      contains_rule:
+        multivalued: true
+        range: PolicyRule
+      governs_resource:
+        multivalued: true
+        range: Resource
+
+  PolicyRule:
+    is_a: NamedThing
+    description: An enforceable rule with effect, subject role, and target resource.
+    slots:
+      - effect
+      - subject_role
+      - target_resource
+      - required_clearance
+      - condition_text
+      - obligated_control
+    slot_usage:
+      effect:
+        required: true
+      subject_role:
+        required: true
+        range: Role
+      target_resource:
+        required: true
+        range: Resource
+      obligated_control:
+        multivalued: true
+        range: ComplianceControl
+
+  Role:
+    is_a: NamedThing
+    description: An organizational role that may hold permissions.
+    slots:
+      - clearance_level
+      - member_of
+    slot_usage:
+      clearance_level:
+        required: true
+        minimum_value: 0
+        maximum_value: 5
+      member_of:
+        range: Organization
+
+  Permission:
+    is_a: NamedThing
+    description: A concrete grant or denial of an action on a resource.
+    slots:
+      - action
+      - granted_to
+      - on_resource
+      - effect
+    slot_usage:
+      action:
+        required: true
+      granted_to:
+        required: true
+        range: Role
+      on_resource:
+        required: true
+        range: Resource
+      effect:
+        required: true
+
+  Resource:
+    is_a: NamedThing
+    description: A protected data asset or system resource.
+    slots:
+      - classification
+      - owner_org
+      - retention_days
+    slot_usage:
+      classification:
+        required: true
+      retention_days:
+        minimum_value: 1
+      owner_org:
+        range: Organization
+
+  Organization:
+    is_a: NamedThing
+    description: An organizational unit that owns resources or employs roles.
+    slots:
+      - org_type
+
+  Actor:
+    is_a: NamedThing
+    description: A person or service principal that acts under a role.
+    slots:
+      - has_role
+      - email
+    slot_usage:
+      has_role:
+        multivalued: true
+        range: Role
+
+  AccessRequest:
+    is_a: NamedThing
+    description: A request by an actor to exercise an action on a resource.
+    slots:
+      - requester
+      - requested_action
+      - requested_resource
+      - status
+    slot_usage:
+      requester:
+        required: true
+        range: Actor
+      requested_action:
+        required: true
+      requested_resource:
+        required: true
+        range: Resource
+      status:
+        required: true
+
+  Obligation:
+    is_a: NamedThing
+    description: A mandatory control that must accompany a permit decision.
+    slots:
+      - obligated_control
+      - applies_to_rule
+    slot_usage:
+      obligated_control:
+        required: true
+        range: ComplianceControl
+      applies_to_rule:
+        range: PolicyRule
+
+  Prohibition:
+    is_a: NamedThing
+    description: An absolute ban on an action for a role or classification.
+    slots:
+      - banned_action
+      - banned_for_role
+      - banned_classification
+    slot_usage:
+      banned_action:
+        required: true
+
+  Condition:
+    is_a: NamedThing
+    description: A contextual gate evaluated before a rule fires.
+    slots:
+      - expression
+      - required_classification
+    slot_usage:
+      expression:
+        required: true
+
+  ComplianceControl:
+    is_a: NamedThing
+    description: A named control such as MFA, encryption, or audit logging.
+    slots:
+      - control_type
+      - severity
+
+  RetentionRule:
+    is_a: NamedThing
+    description: How long a classification of data may be retained.
+    slots:
+      - applies_to_classification
+      - max_retention_days
+      - disposition
+    slot_usage:
+      applies_to_classification:
+        required: true
+      max_retention_days:
+        required: true
+        minimum_value: 1
+
+  ExceptionGrant:
+    is_a: NamedThing
+    description: A time-bounded exception to a prohibition (must not weaken clearance).
+    slots:
+      - exception_for_rule
+      - expires_on
+      - approved_by
+    slot_usage:
+      exception_for_rule:
+        required: true
+        range: PolicyRule
+      expires_on:
+        required: true
+
+  ExtractionBundle:
+    tree_root: true
+    description: Root container for OntoGPT / deterministic extraction output.
+    slots:
+      - documents
+      - rules
+      - roles
+      - permissions
+      - resources
+      - organizations
+      - actors
+      - obligations
+      - prohibitions
+      - controls
+      - retention_rules
+    slot_usage:
+      documents:
+        multivalued: true
+        range: PolicyDocument
+      rules:
+        multivalued: true
+        range: PolicyRule
+      roles:
+        multivalued: true
+        range: Role
+      permissions:
+        multivalued: true
+        range: Permission
+      resources:
+        multivalued: true
+        range: Resource
+      organizations:
+        multivalued: true
+        range: Organization
+      actors:
+        multivalued: true
+        range: Actor
+      obligations:
+        multivalued: true
+        range: Obligation
+      prohibitions:
+        multivalued: true
+        range: Prohibition
+      controls:
+        multivalued: true
+        range: ComplianceControl
+      retention_rules:
+        multivalued: true
+        range: RetentionRule
+
+slots:
+  id:
+    identifier: true
+    range: uriorcurie
+    required: true
+  name:
+    range: string
+    required: true
+  description:
+    range: string
+  document_type:
+    range: DocumentType
+  version:
+    range: string
+  effective_date:
+    range: date
+  contains_rule:
+    range: PolicyRule
+    multivalued: true
+  governs_resource:
+    range: Resource
+    multivalued: true
+  effect:
+    range: RuleEffect
+  subject_role:
+    range: Role
+  target_resource:
+    range: Resource
+  required_clearance:
+    range: integer
+    minimum_value: 0
+    maximum_value: 5
+  condition_text:
+    range: string
+  obligated_control:
+    range: ComplianceControl
+    multivalued: true
+  clearance_level:
+    range: integer
+    minimum_value: 0
+    maximum_value: 5
+  member_of:
+    range: Organization
+  action:
+    range: ActionType
+  granted_to:
+    range: Role
+  on_resource:
+    range: Resource
+  classification:
+    range: DataClassification
+  owner_org:
+    range: Organization
+  retention_days:
+    range: integer
+    minimum_value: 1
+  org_type:
+    range: string
+  has_role:
+    range: Role
+    multivalued: true
+  email:
+    range: string
+  requester:
+    range: Actor
+  requested_action:
+    range: ActionType
+  requested_resource:
+    range: Resource
+  status:
+    range: RequestStatus
+  applies_to_rule:
+    range: PolicyRule
+  banned_action:
+    range: ActionType
+  banned_for_role:
+    range: Role
+  banned_classification:
+    range: DataClassification
+  expression:
+    range: string
+  required_classification:
+    range: DataClassification
+  control_type:
+    range: string
+  severity:
+    range: Severity
+  applies_to_classification:
+    range: DataClassification
+  max_retention_days:
+    range: integer
+    minimum_value: 1
+  disposition:
+    range: string
+  exception_for_rule:
+    range: PolicyRule
+  expires_on:
+    range: date
+  approved_by:
+    range: Actor
+  documents:
+    range: PolicyDocument
+    multivalued: true
+  rules:
+    range: PolicyRule
+    multivalued: true
+  roles:
+    range: Role
+    multivalued: true
+  permissions:
+    range: Permission
+    multivalued: true
+  resources:
+    range: Resource
+    multivalued: true
+  organizations:
+    range: Organization
+    multivalued: true
+  actors:
+    range: Actor
+    multivalued: true
+  obligations:
+    range: Obligation
+    multivalued: true
+  prohibitions:
+    range: Prohibition
+    multivalued: true
+  controls:
+    range: ComplianceControl
+    multivalued: true
+  retention_rules:
+    range: RetentionRule
+    multivalued: true
+
+enums:
+  DocumentType:
+    permissible_values:
+      policy:
+        description: Internal corporate policy
+      rfc:
+        description: Request for comments / standards-style document
+      standard:
+        description: Binding standard
+  RuleEffect:
+    permissible_values:
+      Permit: {}
+      Deny: {}
+      Require: {}
+  ActionType:
+    permissible_values:
+      read: {}
+      write: {}
+      delete: {}
+      export: {}
+      admin: {}
+      share: {}
+  DataClassification:
+    permissible_values:
+      public: {}
+      internal: {}
+      confidential: {}
+      restricted: {}
+  RequestStatus:
+    permissible_values:
+      pending: {}
+      approved: {}
+      denied: {}
+  Severity:
+    permissible_values:
+      low: {}
+      medium: {}
+      high: {}
+      critical: {}

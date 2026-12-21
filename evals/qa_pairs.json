@@ -1,0 +1,92 @@
+[
+  {
+    "id": "q1",
+    "question": "Who is permitted to read restricted HR records, and what clearance is required?",
+    "expected_keywords": ["hr", "clearance", "4", "restricted", "hr_admin"],
+    "gold_doc_ids": ["02_data_classification.md", "10_model_training_data.md"]
+  },
+  {
+    "id": "q2",
+    "question": "May an intern with clearance 1 read the restricted SIEM store?",
+    "expected_keywords": ["no", "intern", "clearance", "restricted", "4"],
+    "gold_doc_ids": ["08_logging_monitoring.md"]
+  },
+  {
+    "id": "q3",
+    "question": "What obligations apply to privileged admin access on production Kubernetes?",
+    "expected_keywords": ["mfa", "audit", "admin", "prod"],
+    "gold_doc_ids": ["03_privileged_access.md", "06_break_glass.md"]
+  },
+  {
+    "id": "q4",
+    "question": "What is the max retention for confidential data?",
+    "expected_keywords": ["730", "confidential", "retention"],
+    "gold_doc_ids": ["04_data_retention.md"]
+  },
+  {
+    "id": "q5",
+    "question": "Can an ML engineer read restricted HR records for model training?",
+    "expected_keywords": ["deny", "ml", "restricted", "security_officer"],
+    "gold_doc_ids": ["10_model_training_data.md"]
+  },
+  {
+    "id": "q6",
+    "question": "Which role may export the partner feed and what control is required?",
+    "expected_keywords": ["vendor", "export", "dpa"],
+    "gold_doc_ids": ["05_third_party_sharing.md"]
+  },
+  {
+    "id": "q7",
+    "question": "What clearance does a SOC analyst need to read the SIEM store?",
+    "expected_keywords": ["4", "soc", "siem", "restricted"],
+    "gold_doc_ids": ["08_logging_monitoring.md"]
+  },
+  {
+    "id": "q8",
+    "question": "What prohibition applies to sharing confidential data for remote workers?",
+    "expected_keywords": ["share", "confidential", "prohibit"],
+    "gold_doc_ids": ["09_remote_work.md"]
+  },
+  {
+    "id": "q9",
+    "question": "Who can perform break-glass admin on production and under what condition?",
+    "expected_keywords": ["incident", "clearance", "5", "mfa"],
+    "gold_doc_ids": ["06_break_glass.md"]
+  },
+  {
+    "id": "q10",
+    "question": "What retention applies to public data?",
+    "expected_keywords": ["30", "public", "delete"],
+    "gold_doc_ids": ["04_data_retention.md"]
+  },
+  {
+    "id": "q11",
+    "question": "May the billing service account delete billing API data?",
+    "expected_keywords": ["deny", "delete", "billing"],
+    "gold_doc_ids": ["07_api_keys.md"]
+  },
+  {
+    "id": "q12",
+    "question": "What classification is the customer database?",
+    "expected_keywords": ["confidential", "customer"],
+    "gold_doc_ids": ["01_access_control_baseline.md"]
+  },
+  {
+    "id": "q13",
+    "question": "Is export of restricted data to third parties allowed?",
+    "expected_keywords": ["prohibit", "export", "restricted"],
+    "gold_doc_ids": ["05_third_party_sharing.md"]
+  },
+  {
+    "id": "q14",
+    "question": "What clearance level does the security officer have?",
+    "expected_keywords": ["5", "security_officer"],
+    "gold_doc_ids": ["01_access_control_baseline.md", "10_model_training_data.md"]
+  },
+  {
+    "id": "q15",
+    "question": "What control must accompany analyst reads of the customer database?",
+    "expected_keywords": ["audit", "analyst", "customer"],
+    "gold_doc_ids": ["01_access_control_baseline.md"]
+  }
+]

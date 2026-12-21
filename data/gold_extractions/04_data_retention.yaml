@@ -1,0 +1,44 @@
+documents:
+  - id: doc:pol_ret_004
+    name: Data Retention and Disposition
+    document_type: policy
+    version: "1.0"
+    effective_date: "2024-04-01"
+retention_rules:
+  - id: ret:public_30
+    name: Public 30-day retention
+    applies_to_classification: public
+    max_retention_days: 30
+    disposition: delete
+  - id: ret:internal_365
+    name: Internal 365-day retention
+    applies_to_classification: internal
+    max_retention_days: 365
+    disposition: archive
+  - id: ret:confidential_730
+    name: Confidential 730-day retention
+    applies_to_classification: confidential
+    max_retention_days: 730
+    disposition: archive
+  - id: ret:restricted_2555
+    name: Restricted 2555-day retention
+    applies_to_classification: restricted
+    max_retention_days: 2555
+    disposition: legal_hold_review
+resources:
+  - id: res:customer_db
+    name: Customer Database
+    classification: confidential
+    retention_days: 365
+  - id: res:hr_records
+    name: HR Records
+    classification: restricted
+    retention_days: 2555
+organizations: []
+roles: []
+rules: []
+permissions: []
+controls: []
+actors: []
+obligations: []
+prohibitions: []

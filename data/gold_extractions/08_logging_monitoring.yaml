@@ -1,0 +1,60 @@
+documents:
+  - id: doc:pol_log_008
+    name: Security Logging and Monitoring
+    document_type: policy
+    version: "1.4"
+    effective_date: "2024-08-01"
+organizations:
+  - id: org:security
+    name: Security Office
+    org_type: security
+roles:
+  - id: role:soc_analyst
+    name: SOC Analyst
+    clearance_level: 4
+    member_of: org:security
+resources:
+  - id: res:siem_store
+    name: SIEM Store
+    classification: restricted
+    owner_org: org:security
+    retention_days: 2555
+controls:
+  - id: control:audit_log
+    name: Audit Logging
+    control_type: audit
+    severity: high
+  - id: control:encryption_at_rest
+    name: Encryption at Rest
+    control_type: encryption
+    severity: critical
+rules:
+  - id: rule:soc_read_siem
+    name: SOC may read SIEM
+    effect: Permit
+    subject_role: role:soc_analyst
+    target_resource: res:siem_store
+    required_clearance: 4
+    obligated_control: [control:audit_log, control:encryption_at_rest]
+  - id: rule:deny_export_siem
+    name: Deny SIEM export below clearance 5
+    effect: Deny
+    subject_role: role:soc_analyst
+    target_resource: res:siem_store
+    required_clearance: 5
+    condition_text: "clearance_level < 5"
+permissions:
+  - id: perm:soc_read_siem
+    name: SOC read SIEM
+    action: read
+    granted_to: role:soc_analyst
+    on_resource: res:siem_store
+    effect: Permit
+obligations:
+  - id: obl:siem_encrypt
+    name: SIEM encryption obligation
+    obligated_control: control:encryption_at_rest
+    applies_to_rule: rule:soc_read_siem
+prohibitions: []
+actors: []
+retention_rules: []

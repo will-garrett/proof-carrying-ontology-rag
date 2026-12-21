@@ -1,0 +1,43 @@
+documents:
+  - id: doc:fixture_invalid
+    name: Deliberately Invalid Clearance Grant
+    document_type: policy
+    version: "0.0-invalid"
+    effective_date: "2099-01-01"
+organizations:
+  - id: org:product
+    name: Product
+    org_type: business_unit
+  - id: org:security
+    name: Security Office
+    org_type: security
+roles:
+  - id: role:intern
+    name: Intern
+    clearance_level: 1
+    member_of: org:product
+resources:
+  - id: res:siem_store
+    name: SIEM Store
+    classification: restricted
+    owner_org: org:security
+    retention_days: 0
+rules:
+  - id: rule:intern_read_siem
+    name: Intern may read SIEM (INVALID)
+    effect: Permit
+    subject_role: role:intern
+    target_resource: res:siem_store
+    required_clearance: 1
+permissions:
+  - id: perm:intern_read_siem
+    name: Intern read SIEM (INVALID)
+    action: read
+    granted_to: role:intern
+    on_resource: res:siem_store
+    effect: Permit
+controls: []
+actors: []
+obligations: []
+prohibitions: []
+retention_rules: []

@@ -1,0 +1,55 @@
+documents:
+  - id: doc:std_api_007
+    name: API Key and Service Account Standard
+    document_type: standard
+    version: "3.0"
+    effective_date: "2024-07-01"
+organizations:
+  - id: org:finance
+    name: Finance
+    org_type: business_unit
+roles:
+  - id: role:service_billing
+    name: Billing Service Account
+    clearance_level: 2
+    member_of: org:finance
+actors:
+  - id: actor:billing_svc
+    name: Billing Service
+    email: billing-svc@acme.example
+    has_role: [role:service_billing]
+resources:
+  - id: res:billing_api
+    name: Billing API
+    classification: confidential
+    owner_org: org:finance
+    retention_days: 365
+controls:
+  - id: control:api_key_rotation
+    name: API Key Rotation
+    control_type: credential_hygiene
+    severity: high
+rules:
+  - id: rule:svc_read_billing
+    name: Billing service may read billing API
+    effect: Permit
+    subject_role: role:service_billing
+    target_resource: res:billing_api
+    required_clearance: 2
+    obligated_control: [control:api_key_rotation]
+  - id: rule:deny_svc_delete
+    name: Billing service may not delete
+    effect: Deny
+    subject_role: role:service_billing
+    target_resource: res:billing_api
+    required_clearance: 2
+permissions:
+  - id: perm:svc_read_billing
+    name: Service read billing
+    action: read
+    granted_to: role:service_billing
+    on_resource: res:billing_api
+    effect: Permit
+obligations: []
+prohibitions: []
+retention_rules: []

@@ -1,0 +1,49 @@
+documents:
+  - id: doc:pol_tps_005
+    name: Third-Party Data Sharing
+    document_type: policy
+    version: "1.1"
+    effective_date: "2024-05-10"
+organizations:
+  - id: org:vendor_ops
+    name: Vendor Operations
+    org_type: vendor_management
+roles:
+  - id: role:vendor_manager
+    name: Vendor Manager
+    clearance_level: 3
+    member_of: org:vendor_ops
+resources:
+  - id: res:partner_feed
+    name: Partner Feed
+    classification: internal
+    owner_org: org:vendor_ops
+    retention_days: 180
+controls:
+  - id: control:dpa_signed
+    name: DPA Signed
+    control_type: contractual
+    severity: high
+rules:
+  - id: rule:vendor_export_partner
+    name: Vendor manager may export partner feed
+    effect: Permit
+    subject_role: role:vendor_manager
+    target_resource: res:partner_feed
+    required_clearance: 3
+    obligated_control: [control:dpa_signed]
+permissions:
+  - id: perm:vendor_export_partner
+    name: Vendor export partner
+    action: export
+    granted_to: role:vendor_manager
+    on_resource: res:partner_feed
+    effect: Permit
+prohibitions:
+  - id: proh:no_export_restricted
+    name: No export of restricted
+    banned_action: export
+    banned_classification: restricted
+actors: []
+obligations: []
+retention_rules: []

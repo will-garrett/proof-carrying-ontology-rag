@@ -1,0 +1,67 @@
+documents:
+  - id: doc:rfc_bg_006
+    name: Break-Glass Emergency Access
+    document_type: rfc
+    version: "0.9"
+    effective_date: "2024-06-01"
+organizations:
+  - id: org:platform
+    name: Platform
+    org_type: engineering
+  - id: org:security
+    name: Security Office
+    org_type: security
+roles:
+  - id: role:oncall
+    name: On-Call Engineer
+    clearance_level: 3
+    member_of: org:platform
+  - id: role:incident_commander
+    name: Incident Commander
+    clearance_level: 5
+    member_of: org:security
+resources:
+  - id: res:prod_k8s
+    name: Production Kubernetes
+    classification: confidential
+    owner_org: org:platform
+    retention_days: 180
+controls:
+  - id: control:mfa
+    name: Multi-Factor Authentication
+    control_type: authentication
+    severity: critical
+  - id: control:audit_log
+    name: Audit Logging
+    control_type: audit
+    severity: high
+rules:
+  - id: rule:oncall_read_prod
+    name: On-call may read prod
+    effect: Permit
+    subject_role: role:oncall
+    target_resource: res:prod_k8s
+    required_clearance: 3
+    obligated_control: [control:audit_log]
+  - id: rule:ic_admin_breakglass
+    name: Incident commander break-glass admin
+    effect: Permit
+    subject_role: role:incident_commander
+    target_resource: res:prod_k8s
+    required_clearance: 5
+    condition_text: "incident_ticket != null"
+    obligated_control: [control:mfa, control:audit_log]
+actors:
+  - id: actor:sam_ops
+    name: Sam Ops
+    email: sam.ops@acme.example
+permissions:
+  - id: perm:oncall_read_prod
+    name: On-call read prod
+    action: read
+    granted_to: role:oncall
+    on_resource: res:prod_k8s
+    effect: Permit
+obligations: []
+prohibitions: []
+retention_rules: []
