@@ -1,0 +1,15 @@
+@prefix pcorag: <https://w3id.org/pcorag/policy/> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+
+# Lightweight TBox so RDFS reasoning produces a non-empty certificate.
+pcorag:PolicyRule rdfs:subClassOf pcorag:NamedThing .
+pcorag:Permission rdfs:subClassOf pcorag:NamedThing .
+pcorag:Role rdfs:subClassOf pcorag:NamedThing .
+pcorag:Resource rdfs:subClassOf pcorag:NamedThing .
+pcorag:PolicyDocument rdfs:subClassOf pcorag:NamedThing .
+pcorag:ComplianceControl rdfs:subClassOf pcorag:NamedThing .
+pcorag:Organization rdfs:subClassOf pcorag:NamedThing .
+pcorag:Actor rdfs:subClassOf pcorag:NamedThing .
+pcorag:NamedThing a owl:Class ;
+  rdfs:label "NamedThing" .

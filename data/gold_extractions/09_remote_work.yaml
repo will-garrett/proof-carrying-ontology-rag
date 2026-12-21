@@ -1,0 +1,49 @@
+documents:
+  - id: doc:pol_rw_009
+    name: Remote Work Data Handling
+    document_type: policy
+    version: "1.0"
+    effective_date: "2024-09-01"
+organizations:
+  - id: org:product
+    name: Product
+    org_type: business_unit
+roles:
+  - id: role:remote_employee
+    name: Remote Employee
+    clearance_level: 1
+    member_of: org:product
+resources:
+  - id: res:laptop_cache
+    name: Laptop Cache
+    classification: internal
+    owner_org: org:product
+    retention_days: 90
+controls:
+  - id: control:disk_encryption
+    name: Disk Encryption
+    control_type: endpoint_security
+    severity: high
+rules:
+  - id: rule:remote_read_cache
+    name: Remote employee may read laptop cache
+    effect: Permit
+    subject_role: role:remote_employee
+    target_resource: res:laptop_cache
+    required_clearance: 1
+    obligated_control: [control:disk_encryption]
+permissions:
+  - id: perm:remote_read_cache
+    name: Remote read cache
+    action: read
+    granted_to: role:remote_employee
+    on_resource: res:laptop_cache
+    effect: Permit
+prohibitions:
+  - id: proh:no_share_confidential
+    name: No sharing of confidential data
+    banned_action: share
+    banned_classification: confidential
+actors: []
+obligations: []
+retention_rules: []

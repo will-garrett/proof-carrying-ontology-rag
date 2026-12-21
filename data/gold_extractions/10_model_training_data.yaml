@@ -1,0 +1,83 @@
+documents:
+  - id: doc:rfc_ml_010
+    name: Model Training Data Governance
+    document_type: rfc
+    version: "0.3"
+    effective_date: "2024-10-01"
+organizations:
+  - id: org:ml
+    name: Machine Learning
+    org_type: research
+  - id: org:security
+    name: Security Office
+    org_type: security
+roles:
+  - id: role:ml_engineer
+    name: ML Engineer
+    clearance_level: 2
+    member_of: org:ml
+  - id: role:security_officer
+    name: Security Officer
+    clearance_level: 5
+    member_of: org:security
+resources:
+  - id: res:training_corpus
+    name: Training Corpus
+    classification: internal
+    owner_org: org:ml
+    retention_days: 365
+  - id: res:hr_records
+    name: HR Records
+    classification: restricted
+    retention_days: 2555
+controls:
+  - id: control:audit_log
+    name: Audit Logging
+    control_type: audit
+    severity: high
+  - id: control:mfa
+    name: Multi-Factor Authentication
+    control_type: authentication
+    severity: critical
+  - id: control:encryption_at_rest
+    name: Encryption at Rest
+    control_type: encryption
+    severity: critical
+rules:
+  - id: rule:ml_read_corpus
+    name: ML engineer may read training corpus
+    effect: Permit
+    subject_role: role:ml_engineer
+    target_resource: res:training_corpus
+    required_clearance: 2
+    obligated_control: [control:audit_log]
+  - id: rule:deny_ml_restricted
+    name: Deny ML engineer access to HR records
+    effect: Deny
+    subject_role: role:ml_engineer
+    target_resource: res:hr_records
+    required_clearance: 4
+  - id: rule:so_permit_restricted_train
+    name: Security officer may export HR for training
+    effect: Permit
+    subject_role: role:security_officer
+    target_resource: res:hr_records
+    required_clearance: 5
+    obligated_control: [control:mfa, control:encryption_at_rest]
+permissions:
+  - id: perm:ml_read_corpus
+    name: ML read corpus
+    action: read
+    granted_to: role:ml_engineer
+    on_resource: res:training_corpus
+    effect: Permit
+  - id: perm:so_export_hr
+    name: Security officer export HR
+    action: export
+    granted_to: role:security_officer
+    on_resource: res:hr_records
+    effect: Permit
+actors: []
+obligations: []
+prohibitions: []
+retention_rules: []

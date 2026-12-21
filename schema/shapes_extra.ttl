@@ -1,0 +1,81 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix pcorag: <https://w3id.org/pcorag/policy/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Restricted resources must declare retention_days >= 1 (reinforces LinkML).
+pcorag:ResourceRetentionShape
+  a sh:NodeShape ;
+  sh:targetClass pcorag:Resource ;
+  sh:property [
+    sh:path pcorag:retention_days ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 1 ;
+    sh:message "retention_days must be >= 1" ;
+  ] .
+
+# Roles must have clearance_level in 0..5.
+pcorag:RoleClearanceShape
+  a sh:NodeShape ;
+  sh:targetClass pcorag:Role ;
+  sh:property [
+    sh:path pcorag:clearance_level ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 0 ;
+    sh:maxInclusive 5 ;
+    sh:minCount 1 ;
+    sh:message "clearance_level must be an integer between 0 and 5" ;
+  ] .
+
+# Permissions must bind role, resource, action, and effect.
+pcorag:PermissionCompletenessShape
+  a sh:NodeShape ;
+  sh:targetClass pcorag:Permission ;
+  sh:property [
+    sh:path pcorag:granted_to ;
+    sh:minCount 1 ;
+    sh:message "Permission must have granted_to" ;
+  ] ;
+  sh:property [
+    sh:path pcorag:on_resource ;
+    sh:minCount 1 ;
+    sh:message "Permission must have on_resource" ;
+  ] ;
+  sh:property [
+    sh:path pcorag:action ;
+    sh:minCount 1 ;
+    sh:message "Permission must have action" ;
+  ] ;
+  sh:property [
+    sh:path pcorag:effect ;
+    sh:minCount 1 ;
+    sh:message "Permission must have effect" ;
+  ] .
+
+# SPARQL: Permit on restricted resource requires role clearance >= 4.
+pcorag:RestrictedClearanceShape
+  a sh:NodeShape ;
+  sh:targetClass pcorag:Permission ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "Permit on a restricted resource requires role clearance_level >= 4" ;
+    sh:prefixes [
+      sh:declare [
+        sh:prefix "pcorag" ;
+        sh:namespace "https://w3id.org/pcorag/policy/"^^xsd:anyURI ;
+      ] ;
+    ] ;
+    sh:select """
+      SELECT $this ?role ?level ?resource ?class
+      WHERE {
+        $this pcorag:effect "Permit" ;
+              pcorag:granted_to ?role ;
+              pcorag:on_resource ?resource .
+        ?resource pcorag:classification "restricted" .
+        ?role pcorag:clearance_level ?level .
+        FILTER (?level < 4)
+        BIND("restricted" AS ?class)
+      }
+    """ ;
+  ] .

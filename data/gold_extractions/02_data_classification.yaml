@@ -1,0 +1,69 @@
+documents:
+  - id: doc:pol_dc_010
+    name: Data Classification Standard
+    document_type: policy
+    version: "2.1"
+    effective_date: "2024-02-15"
+organizations:
+  - id: org:hr
+    name: Human Resources
+    org_type: business_unit
+  - id: org:product
+    name: Product
+    org_type: business_unit
+  - id: org:marketing
+    name: Marketing
+    org_type: business_unit
+roles:
+  - id: role:hr_admin
+    name: HR Admin
+    clearance_level: 4
+    member_of: org:hr
+  - id: role:marketer
+    name: Marketer
+    clearance_level: 1
+    member_of: org:marketing
+resources:
+  - id: res:hr_records
+    name: HR Records
+    classification: restricted
+    owner_org: org:hr
+    retention_days: 2555
+  - id: res:product_roadmap
+    name: Product Roadmap
+    classification: internal
+    owner_org: org:product
+    retention_days: 730
+  - id: res:marketing_site
+    name: Marketing Site
+    classification: public
+    owner_org: org:marketing
+    retention_days: 30
+controls:
+  - id: control:encryption_at_rest
+    name: Encryption at Rest
+    control_type: encryption
+    severity: critical
+rules:
+  - id: rule:hr_admin_read_hr
+    name: HR admin may read HR records
+    effect: Permit
+    subject_role: role:hr_admin
+    target_resource: res:hr_records
+    required_clearance: 4
+    obligated_control: [control:encryption_at_rest]
+permissions:
+  - id: perm:hr_admin_read_hr
+    name: HR admin read HR
+    action: read
+    granted_to: role:hr_admin
+    on_resource: res:hr_records
+    effect: Permit
+prohibitions:
+  - id: proh:no_share_restricted
+    name: No sharing of restricted data
+    banned_action: share
+    banned_classification: restricted
+obligations: []
+actors: []
+retention_rules: []

@@ -1,0 +1,60 @@
+documents:
+  - id: doc:rfc_pam_003
+    name: Privileged Access Management
+    document_type: rfc
+    version: "1.2"
+    effective_date: "2024-03-01"
+organizations:
+  - id: org:platform
+    name: Platform
+    org_type: engineering
+roles:
+  - id: role:sre_lead
+    name: SRE Lead
+    clearance_level: 4
+    member_of: org:platform
+actors:
+  - id: actor:sam_ops
+    name: Sam Ops
+    email: sam.ops@acme.example
+    has_role: [role:sre_lead]
+resources:
+  - id: res:prod_k8s
+    name: Production Kubernetes
+    classification: confidential
+    owner_org: org:platform
+    retention_days: 180
+controls:
+  - id: control:mfa
+    name: Multi-Factor Authentication
+    control_type: authentication
+    severity: critical
+  - id: control:audit_log
+    name: Audit Logging
+    control_type: audit
+    severity: high
+rules:
+  - id: rule:sre_admin_prod
+    name: SRE lead may admin prod
+    effect: Permit
+    subject_role: role:sre_lead
+    target_resource: res:prod_k8s
+    required_clearance: 4
+    obligated_control: [control:mfa, control:audit_log]
+  - id: rule:deny_write_without_mfa
+    name: Deny write without MFA
+    effect: Deny
+    subject_role: role:sre_lead
+    target_resource: res:prod_k8s
+    required_clearance: 4
+    condition_text: "mfa_verified == true"
+permissions:
+  - id: perm:sre_admin_prod
+    name: SRE admin prod
+    action: admin
+    granted_to: role:sre_lead
+    on_resource: res:prod_k8s
+    effect: Permit
+obligations: []
+prohibitions: []
+retention_rules: []
